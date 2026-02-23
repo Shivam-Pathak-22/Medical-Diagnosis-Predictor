@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrinityCare - A Unified AI for Predictive, Diagnostic, and Emotional Healthcare</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+        .hover-lift { transition: all 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
+        .pulse-animation { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .ai-chat-bubble { animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .navbar-blur { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95); }
+        .model-card { background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .ml-badge { background: linear-gradient(45deg, #3b82f6, #1d4ed8); }
+        .dl-badge { background: linear-gradient(45deg, #8b5cf6, #7c3aed); }
+        .progress-bar { transition: width 0.3s ease; }
+        .symptom-card { transition: all 0.2s ease; }
+        .symptom-card:hover { transform: translateY(-2px); }
+        /* Accordion arrow rotation for mobile menu */
+        details > summary::-webkit-details-marker { display: none; }
+        details > summary { list-style: none; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navbar (unchanged) -->
+    <nav class="fixed top-0 w-full z-50 navbar-blur border-b border-gray-200">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showSection('home');">
+                    <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
+                        <span class="text-white text-xl font-bold">🏥</span>
+                    </div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">TrinityCare</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" onclick="showSection('home')" class="nav-link text-gray-700 hover:text-blue-600 font-medium transition-colors">Home</a>
+                    <a href="#" onclick="showSection('healthEvaluation')" class="nav-link text-gray-700 hover:text-blue-600 font-medium transition-colors">Health Evaluation</a>
+                    <div class="relative group">
+                        <button class="nav-link text-gray-700 hover:text-blue-600 font-medium transition-colors flex items-center">
+                            ML Models <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            <a href="#" onclick="showMLModel('diabetes'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-t-lg">Diabetes</a>
+                            <a href="#" onclick="showMLModel('heart'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">Heart Disease</a>
+                            <a href="#" onclick="showMLModel('breast-cancer'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">Breast Cancer</a>
+                            <a href="#" onclick="showMLModel('kidney'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">Kidney Disease</a>
+                            <a href="#" onclick="showMLModel('liver'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-b-lg">Liver Disease</a>
+                        </div>
+                    </div>
+                    <div class="relative group">
+                        <button class="nav-link text-gray-700 hover:text-blue-600 font-medium transition-colors flex items-center">
+                            DL Models <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            <a href="#" onclick="showDLModel('malaria'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-purple-50 hover:text-purple-600 rounded-t-lg">Malaria Detection</a>
+                            <a href="#" onclick="showDLModel('pneumonia'); handleModelSelection(this);" class="block px-4 py-2 text-gray-700 hover:bg-purple-50 hover:text-purple-600 rounded-b-lg">Pneumonia Detection</a>
+                        </div>
+                    </div>
+                    <a href="#" onclick="showSection('about')" class="nav-link text-gray-700 hover:text-blue-600 font-medium transition-colors">About</a>
+                </div>
+                
+                <button onclick="toggleAIAssistant()" class="hidden md:flex bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-200 items-center space-x-2">
+                    <span>🤖</span>
+                    <span class="hidden sm:inline">AI Assistant</span>
+                </button>
+                
+                <button class="md:hidden p-2 rounded-md bg-gradient-to-r from-purple-500 to-blue-500 text-white" onclick="toggleMobileMenu()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (unchanged) -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-200">
+            <div class="px-4 py-4 space-y-2">
+                <a href="#" onclick="showSection('home'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-blue-600 rounded-md px-2">Home</a>
+                <a href="#" onclick="showSection('healthEvaluation'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-blue-600 rounded-md px-2">Health Evaluation</a>
+                
+                <details class="group">
+                    <summary class="flex items-center justify-between py-2 text-gray-700 hover:text-blue-600 rounded-md px-2 cursor-pointer">
+                        <span>ML Models</span>
+                        <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="pl-4 pt-2 space-y-1">
+                        <a href="#" onclick="showMLModel('diabetes'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-blue-600 rounded-md px-2">Diabetes</a>
+                        <a href="#" onclick="showMLModel('heart'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-blue-600 rounded-md px-2">Heart Disease</a>
+                        <a href="#" onclick="showMLModel('breast-cancer'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-blue-600 rounded-md px-2">Breast Cancer</a>
+                        <a href="#" onclick="showMLModel('kidney'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-blue-600 rounded-md px-2">Kidney Disease</a>
+                        <a href="#" onclick="showMLModel('liver'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-blue-600 rounded-md px-2">Liver Disease</a>
+                    </div>
+                </details>
+
+                 <details class="group">
+                    <summary class="flex items-center justify-between py-2 text-gray-700 hover:text-blue-600 rounded-md px-2 cursor-pointer">
+                        <span>DL Models</span>
+                        <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="pl-4 pt-2 space-y-1">
+                        <a href="#" onclick="showDLModel('malaria'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-purple-600 rounded-md px-2">Malaria Detection</a>
+                        <a href="#" onclick="showDLModel('pneumonia'); toggleMobileMenu();" class="block py-2 text-gray-600 hover:text-purple-600 rounded-md px-2">Pneumonia Detection</a>
+                    </div>
+                </details>
+                
+                <a href="#" onclick="showSection('about'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-blue-600 rounded-md px-2">About</a>
+                <a href="#" onclick="toggleAIAssistant(); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-blue-600 rounded-md px-2">AI Assistant</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Sections (unchanged) -->
+    <main class="pt-16">
+        <section id="homeSection" class="section-content">
+            <div class="gradient-bg text-white py-20">
+                <div class="container mx-auto px-4 text-center">
+                    <h1 class="text-5xl font-bold mb-6">AI-Powered Medical Predictions</h1>
+                    <p class="text-xl mb-8 opacity-90 max-w-2xl mx-auto">Advanced machine learning and deep learning models for accurate disease prediction and early detection.</p>
+                </div>
+            </div>
+            <div class="container mx-auto px-4 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">Our Prediction Models</h2>
+                    <p class="text-gray-600 text-lg max-w-2xl mx-auto">Choose from our comprehensive suite of AI models for accurate medical predictions.</p>
+                </div>
+                <div class="mb-16">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center">
+                        <span class="ml-badge text-white px-3 py-1 rounded-full text-sm mr-3">ML</span>Machine Learning Models
+                    </h3>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showMLModel('diabetes')">
+                            <div class="text-4xl mb-4">🩸</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Diabetes Prediction</h4>
+                            <p class="text-gray-600 mb-4">Predict diabetes risk based on early symptoms.</p>
+                            <div class="flex items-center text-blue-600 font-medium"><span>Start Prediction</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                        <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showMLModel('heart')">
+                            <div class="text-4xl mb-4">❤️</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Heart Disease</h4>
+                            <p class="text-gray-600 mb-4">Assess cardiovascular disease risk factors.</p>
+                            <div class="flex items-center text-blue-600 font-medium"><span>Start Prediction</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                        <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showMLModel('breast-cancer')">
+                            <div class="text-4xl mb-4">🎗️</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Breast Cancer</h4>
+                            <p class="text-gray-600 mb-4">Early detection screening analysis.</p>
+                            <div class="flex items-center text-blue-600 font-medium"><span>Start Prediction</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                        <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showMLModel('kidney')">
+                            <div class="text-4xl mb-4">🫘</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Kidney Disease</h4>
+                            <p class="text-gray-600 mb-4">Chronic kidney disease risk assessment.</p>
+                            <div class="flex items-center text-blue-600 font-medium"><span>Start Prediction</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                         <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showMLModel('liver')">
+                            <div class="text-4xl mb-4">🫀</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Liver Disease</h4>
+                            <p class="text-gray-600 mb-4">Liver function and disease prediction.</p>
+                            <div class="flex items-center text-blue-600 font-medium"><span>Start Prediction</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center">
+                        <span class="dl-badge text-white px-3 py-1 rounded-full text-sm mr-3">DL</span>Deep Learning Models
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showDLModel('malaria')">
+                            <div class="text-4xl mb-4">🦠</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Malaria Detection</h4>
+                            <p class="text-gray-600 mb-4">Blood cell image analysis for malaria detection.</p>
+                            <div class="flex items-center text-purple-600 font-medium"><span>Upload Image</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                        <div class="model-card hover-lift rounded-xl p-6 cursor-pointer" onclick="showDLModel('pneumonia')">
+                            <div class="text-4xl mb-4">🫁</div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Pneumonia Detection</h4>
+                            <p class="text-gray-600 mb-4">Chest X-ray analysis for pneumonia detection.</p>
+                            <div class="flex items-center text-purple-600 font-medium"><span>Upload X-ray</span><svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="healthEvaluationSection" class="section-content hidden">
+            <!-- Health Evaluation content remains the same -->
+            <div class="container mx-auto px-4 py-8 max-w-4xl">
+                <div id="assessmentCard" class="bg-white rounded-xl card-shadow p-8 mb-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Health Risk Assessment</h2>
+                        <p class="text-gray-600">Answer a few questions to get a preliminary health risk evaluation</p>
+                    </div>
+                    <div class="mb-8">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2"><span>Progress</span><span id="progressText">0% Complete</span></div>
+                        <div class="w-full bg-gray-200 rounded-full h-2"><div id="progressBar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full progress-bar" style="width: 0%"></div></div>
+                    </div>
+                    <div id="questionSection">
+                        <div class="question-group mb-8" data-section="basic">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center"><span class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-3">1</span>Basic Information</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Age</label><input type="number" id="age" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter your age" min="1" max="120"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Gender</label><select id="gender" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+                            </div>
+                        </div>
+                        <div class="question-group mb-8" data-section="symptoms">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center"><span class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-3">2</span>Current Symptoms</h3>
+                            <p class="text-gray-600 mb-4">Select any symptoms you're currently experiencing:</p>
+                            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3" id="symptomsGrid"></div>
+                        </div>
+                         <div class="question-group mb-8" data-section="history">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center"><span class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-3">3</span>Medical History</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Do you have any chronic conditions?</label>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center"><input type="checkbox" class="chronic-condition rounded border-gray-300 text-blue-600" value="diabetes"><span class="ml-2 text-gray-700">Diabetes</span></label>
+                                        <label class="flex items-center"><input type="checkbox" class="chronic-condition rounded border-gray-300 text-blue-600" value="hypertension"><span class="ml-2 text-gray-700">High Blood Pressure</span></label>
+                                        <label class="flex items-center"><input type="checkbox" class="chronic-condition rounded border-gray-300 text-blue-600" value="heart_disease"><span class="ml-2 text-gray-700">Heart Disease</span></label>
+                                        <label class="flex items-center"><input type="checkbox" class="chronic-condition rounded border-gray-300 text-blue-600" value="none"><span class="ml-2 text-gray-700">None of the above</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button id="analyzeBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-blue-700 hover:to-purple-700 transform hover:scale-105 shadow-lg">
+                            <span id="btnText">Analyze Health Risk</span>
+                            <span id="btnLoader" class="hidden ml-2"><svg class="animate-spin h-5 w-5 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+                        </button>
+                    </div>
+                </div>
+                <div id="resultsSection" class="hidden bg-white rounded-xl card-shadow p-8">
+                    <div class="text-center mb-6"><h2 class="text-2xl font-bold text-gray-800 mb-2">Assessment Results</h2><p class="text-gray-600">Based on the information provided</p></div>
+                    <div id="resultsContent"></div>
+                    <div class="mt-8 p-4 bg-blue-50 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-2">Next Steps</h4>
+                        <ul class="text-blue-700 text-sm space-y-1">
+                            <li>Consult with a healthcare professional for proper diagnosis</li><li>Keep track of your symptoms and their progression</li>
+                            <li>Maintain a healthy lifestyle with proper diet and exercise</li><li>Schedule regular check-ups with your doctor</li>
+                        </ul>
+                    </div>
+                    <div class="text-center mt-6"><button id="resetBtn" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700">Take Assessment Again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mlModelSection" class="section-content hidden">
+            <div class="container mx-auto px-4 py-8"><div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl card-shadow p-8">
+                    <div class="text-center mb-8">
+                        <div id="mlModelIcon" class="text-6xl mb-4">🩺</div>
+                        <h2 id="mlModelTitle" class="text-3xl font-bold text-gray-800 mb-2">Disease Prediction</h2>
+                        <p id="mlModelDescription" class="text-gray-600">Enter your health parameters for prediction</p>
+                    </div>
+                    <form id="mlModelForm"></form>
+                    <div class="text-center mt-8">
+                        <button id="mlPredictBtn" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-blue-700 hover:to-blue-800 shadow-lg">
+                            <span id="mlBtnText">Predict Disease</span>
+                            <span id="mlBtnLoader" class="hidden ml-2"><svg class="animate-spin h-5 w-5 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+                        </button>
+                    </div>
+                    <div id="mlResults" class="hidden mt-8"></div>
+                </div>
+            </div></div>
+        </section>
+
+        <section id="dlModelSection" class="section-content hidden">
+            <div class="container mx-auto px-4 py-8"><div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl card-shadow p-8">
+                    <div class="text-center mb-8">
+                        <div id="dlModelIcon" class="text-6xl mb-4">🦠</div>
+                        <h2 id="dlModelTitle" class="text-3xl font-bold text-gray-800 mb-2">Image Analysis</h2>
+                        <p id="dlModelDescription" class="text-gray-600">Upload medical image for AI analysis</p>
+                    </div>
+                    <div class="mb-8">
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-purple-400 transition-colors">
+                            <input type="file" id="imageUpload" name="image" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                            <div id="uploadArea" onclick="document.getElementById('imageUpload').click()" class="cursor-pointer">
+                                <div class="text-4xl mb-4">📁</div>
+                                <p class="text-gray-600 mb-2">Click to upload image or drag and drop</p>
+                                <p class="text-sm text-gray-500">Supports: JPG, PNG, JPEG</p>
+                            </div>
+                            <div id="imagePreview" class="hidden">
+                                <img id="previewImg" class="max-w-full max-h-64 mx-auto rounded-lg shadow-md">
+                                <p class="mt-4 text-gray-600">Image uploaded successfully</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button id="dlPredictBtn" class="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-purple-700 hover:to-purple-800 shadow-lg disabled:opacity-50" disabled>
+                            <span id="dlBtnText">Analyze Image</span>
+                            <span id="dlBtnLoader" class="hidden ml-2"><svg class="animate-spin h-5 w-5 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+                        </button>
+                    </div>
+                    <div id="dlResults" class="hidden mt-8"></div>
+                </div>
+            </div></div>
+        </section>
+
+        <section id="aboutSection" class="section-content hidden">
+            <div class="container mx-auto px-4 py-16">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-8">About TrinityCare</h2>
+                    <p class="text-lg text-gray-600 mb-8">We're revolutionizing healthcare with AI-powered diagnostic tools that provide accurate, fast, and accessible medical predictions.</p>
+                    <div class="grid md:grid-cols-3 gap-8 mt-12">
+                        <div class="text-center">
+                            <div class="text-4xl mb-4">🎯</div>
+                            <h3 class="text-xl font-semibold mb-2">Accurate</h3>
+                            <p class="text-gray-600">State-of-the-art AI models with high precision rates.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl mb-4">⚡</div>
+                            <h3 class="text-xl font-semibold mb-2">Fast</h3>
+                            <p class="text-gray-600">Get results in seconds, not hours.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl mb-4">🔒</div>
+                            <h3 class="text-xl font-semibold mb-2">Secure</h3>
+                            <p class="text-gray-600">Your data is protected with enterprise-grade security.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 
+    ============================================================
+    AI Assistant (Chatbot)
+    ============================================================
+    -->
+    <div id="aiAssistant" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-white rounded-lg shadow-2xl w-80 h-96 flex flex-col">
+            <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-4 rounded-t-lg flex items-center justify-between">
+                <div class="flex items-center space-x-2"><span class="text-xl">🤖</span><span class="font-semibold">AI Medical Assistant</span></div>
+                <button onclick="toggleAIAssistant()" class="text-white hover:text-gray-200"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            
+            <!-- *** UPDATED CHAT MESSAGE CONTAINER *** -->
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto bg-gray-50 flex flex-col space-y-2">
+                <!-- Messages will be added here by JavaScript -->
+            </div>
+            
+            <div class="p-4 border-t">
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="Ask me anything..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" onkeypress="handleChatKeyPress(event)">
+                    <button id="chatSendBtn" onclick="sendMessage()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 disabled:opacity-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12l-2 9 18-9-18-9 2 9zm0 0h8"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-yellow-50 border-t border-yellow-200 py-4">
+        <div class="container mx-auto px-4">
+            <p class="text-center text-yellow-600 text-sm">⚠️ Medical Disclaimer: This platform is for educational and demonstration purposes only. Always consult healthcare professionals for medical advice.</p>
+        </div>
+    </footer>
+
+    <!-- 
+    ============================================================
+    SCRIPT SECTION
+    ============================================================
+    -->
+    <script>
+        // --- Global Variables & System Prompt ---
+        let currentModel = null;
+        let chatHistory = []; // Stores the chat context
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+
+        // *** UPDATED SYSTEM PROMPT (Added Rule 6 for Brevity) ***
+        const systemPrompt = `You are TrinityCare AI, an empathetic and supportive medical assistant. 
+        Your primary goal is to make the user feel heard, supported, and guided.
+        
+        RULES:
+        1.  **Analyze Emotion**: First, analyze the user's input for emotional tone (e.g., stress, anxiety, curiosity).
+        2.  **Respond Empathetically**: Always start your response by acknowledging their emotional state in a kind and supportive way. Use principles of positive psychology.
+        3.  **Provide Information**: Offer clear, safe, and general information about symptoms, precautions, and treatment adherence.
+        4.  **Promote Wellness**: If the user seems stressed or anxious, provide supportive content, like a brief mindfulness tip or encouragement.
+        5.  **THE MOST IMPORTANT RULE**: You MUST NOT provide a diagnosis, a prognosis, or specific medical treatment recommendations. You are NOT a doctor. For any query that asks for a diagnosis or medical advice, you MUST gently decline and strongly advise the user to consult a healthcare professional.
+        6.  **Be Concise**: Keep your answers short and conversational (1-2 sentences). Use line breaks for readability only if a longer explanation is essential.
+        
+        Example Response (User: "I'm so tired and I've been thirsty all the time, I'm scared I have diabetes."):
+        "It sounds like you're feeling really worried and tired, and it's completely understandable to be concerned about new symptoms like thirst. Those symptoms can be related to many things, and while I can tell you that frequent thirst is a known symptom, I can't possibly diagnose you. The very best thing to do is to talk to a doctor. They can run a simple test to give you a clear answer and peace of mind. Please make an appointment to get checked, okay?"
+        `;
+
+        // Add the initial context to chat history
+        chatHistory.push({
+            role: "user",
+            parts: [{ text: "You are my chat assistant. This is the start of our conversation." }]
+        });
+        chatHistory.push({
+            role: "model",
+            // *** UPDATED: Removed asterisks, will use HTML tags for styling ***
+            parts: [{ text: "👋 Hello! I'm TrinityCare AI, your empathetic health assistant. You can ask me about symptoms, precautions, or just share how you're feeling. \n\nNote: I am not a doctor and cannot provide a diagnosis. Please consult a healthcare professional for medical advice." }]
+        });
+
+
+        // --- ML Model Data (Unchanged) ---
+        const mlModels = {
+            diabetes: { title: 'Early Stage Diabetes Prediction', icon: '🩸', fields: [
+                { name: 'Polyuria', label: 'Frequent Urination (Polyuria)', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Polydipsia', label: 'Excessive Thirst (Polydipsia)', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'sudden weight loss', label: 'Sudden Weight Loss', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'weakness', label: 'Weakness', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Polyphagia', label: 'Excessive Hunger (Polyphagia)', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Genital thrush', label: 'Genital Thrush', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'visual blurring', label: 'Visual Blurring', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Itching', label: 'Itching', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Irritability', label: 'Irritability', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'delayed healing', label: 'Delayed Healing', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'partial paresis', label: 'Partial Paresis', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'muscle stiffness', label: 'Muscle Stiffness', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Alopecia', label: 'Hair Loss (Alopecia)', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }, 
+                { name: 'Obesity', label: 'Obesity', type: 'select', options: [{v:'Yes', l:'Yes'}, {v:'No', l:'No'}] }
+            ] },
+            heart: { title: 'Heart Disease Prediction', icon: '❤️', fields: [{ name: 'age', label: 'Age', placeholder: 'e.g., 52' }, { name: 'sex', label: 'Sex', type: 'select', options: [{v:1, l:'Male'}, {v:0, l:'Female'}] }, { name: 'cp', label: 'Chest Pain Type', placeholder: '0-3' }, { name: 'trestbps', label: 'Resting Blood Pressure', placeholder: 'mmHg' }, { name: 'chol', label: 'Cholesterol', placeholder: 'mg/dl' }, { name: 'fbs', label: 'Fasting Blood Sugar > 120', type: 'select', options: [{v:1, l:'True'}, {v:0, l:'False'}] }, { name: 'restecg', label: 'Resting ECG', placeholder: '0, 1, or 2' }, { name: 'thalach', label: 'Max Heart Rate', placeholder: 'e.g., 172' }, { name: 'exang', label: 'Exercise Induced Angina', type: 'select', options: [{v:1, l:'Yes'}, {v:0, l:'No'}] }, { name: 'oldpeak', label: 'Oldpeak', placeholder: 'ST depression', step: '0.1' }, { name: 'slope', label: 'Slope', placeholder: 'Slope of peak exercise ST' }, { name: 'ca', label: 'Major Vessels', placeholder: '0-3' }, { name: 'thal', label: 'Thal', placeholder: '0-3' }] },
+            'breast-cancer': { title: 'Breast Cancer Prediction', icon: '🎗️', fields: ['radius_mean', 'texture_mean', 'perimeter_mean', 'area_mean', 'smoothness_mean', 'compactness_mean', 'concavity_mean', 'concave_points_mean', 'symmetry_mean', 'radius_se', 'perimeter_se', 'area_se', 'compactness_se', 'concavity_se', 'concave_points_se', 'fractal_dimension_se', 'radius_worst', 'texture_worst', 'perimeter_worst', 'area_worst', 'smoothness_worst', 'compactness_worst', 'concavity_worst', 'concave_points_worst', 'symmetry_worst', 'fractal_dimension_worst'] },
+            kidney: { title: 'Kidney Disease Prediction', icon: '🫘', fields: [{ name: 'age', label: 'Age', placeholder: 'e.g., 48' }, { name: 'bp', label: 'Blood Pressure', placeholder: 'mmHg' }, { name: 'al', label: 'Albumin', placeholder: '0-5' }, { name: 'su', label: 'Sugar', placeholder: '0-5' }, { name: 'rbc', label: 'Red Blood Cells', type: 'select', options: [{v:'normal', l:'Normal'}, {v:'abnormal', l:'Abnormal'}] }, { name: 'pc', label: 'Pus Cell', type: 'select', options: [{v:'normal', l:'Normal'}, {v:'abnormal', l:'Abnormal'}] }, { name: 'pcc', label: 'Pus Cell Clumps', type: 'select', options: [{v:'present', l:'Present'}, {v:'notpresent', l:'Not Present'}] }, { name: 'ba', label: 'Bacteria', type: 'select', options: [{v:'present', l:'Present'}, {v:'notpresent', l:'Not Present'}] }, { name: 'bgr', label: 'Blood Glucose Random', placeholder: 'mgs/dl' }, { name: 'bu', label: 'Blood Urea', placeholder: 'mgs/dl' }, { name: 'sc', label: 'Serum Creatinine', placeholder: 'mgs/dl' }, { name: 'pot', label: 'Potassium', placeholder: 'mEq/L' }, { name: 'wc', label: 'White Blood Cell Count', placeholder: 'cells/cumm' }, { name: 'htn', label: 'Hypertension', type: 'select', options: [{v:'yes', l:'Yes'}, {v:'no', l:'No'}] }, { name: 'dm', label: 'Diabetes Mellitus', type: 'select', options: [{v:'yes', l:'Yes'}, {v:'no', l:'No'}] }, { name: 'cad', label: 'Coronary Artery Disease', type: 'select', options: [{v:'yes', l:'Yes'}, {v:'no', l:'No'}] }, { name: 'pe', label: 'Pedal Edema', type: 'select', options: [{v:'yes', l:'Yes'}, {v:'no', l:'No'}] }, { name: 'ane', label: 'Anemia', type: 'select', options: [{v:'yes', l:'Yes'}, {v:'no', l:'No'}] }] },
+            liver: { title: 'Liver Disease Prediction', icon: '🫀', fields: [{ name: 'Age', label: 'Age', placeholder: 'e.g., 65' }, { name: 'Total_Bilirubin', label: 'Total Bilirubin', step: '0.1' }, { name: 'Direct_Bilirubin', label: 'Direct Bilirubin', step: '0.1' }, { name: 'Alkaline_Phosphotase', label: 'Alkaline Phosphotase' }, { name: 'Alamine_Aminotransferase', label: 'Alamine Aminotransferase' }, { name: 'Aspartate_Aminotransferase', label: 'Aspartate Aminotransferase' }, { name: 'Total_Protiens', label: 'Total Proteins', step: '0.1' }, { name: 'Albumin', label: 'Albumin', step: '0.1' }, { name: 'Albumin_and_Globulin_Ratio', label: 'Albumin/Globulin Ratio', step: '0.1' }, { name: 'Gender_Male', label: 'Gender', type: 'select', options: [{v:1, l:'Male'}, {v:0, l:'Female'}] }] }
+        };
+        const dlModels = {
+            malaria: { title: 'Malaria Detection', icon: '🦠', url: '/api/malaria/predict', description: 'Blood cell image analysis for malaria detection' },
+            pneumonia: { title: 'Pneumonia Detection', icon: '🫁', url: '/api/pneumonia/predict', description: 'Chest X-ray analysis for pneumonia detection' }
+        };
+
+        // --- Core Navigation (unchanged) ---
+        function showSection(sectionId) { document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden')); document.getElementById(sectionId + 'Section').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function handleModelSelection(element) { const group = element.closest('.group'); if (group) { group.style.pointerEvents = 'none'; setTimeout(() => { group.style.pointerEvents = 'auto'; }, 300); } }
+        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('hidden'); }
+
+        // --- ML Model Functions (unchanged) ---
+        function showMLModel(modelName) {
+            currentModel = modelName;
+            const model = mlModels[modelName];
+            showSection('mlModel');
+            document.getElementById('mlModelIcon').textContent = model.icon;
+            document.getElementById('mlModelTitle').textContent = model.title;
+            document.getElementById('mlModelDescription').textContent = `Predict ${modelName.replace('-', ' ')} risk based on health parameters.`;
+            
+            const formContainer = document.getElementById('mlModelForm');
+            let fields = model.fields;
+            
+            // Fix for breast-cancer model fields which is just a list of strings
+            if (modelName === 'breast-cancer') {
+                fields = fields.map(f => ({ name: f, label: f.replace(/_/g, ' '), placeholder: 'Enter value' }));
+            }
+            
+            const fieldChunks = [];
+            for (let i = 0; i < fields.length; i += 2) { 
+                fieldChunks.push(fields.slice(i, i + 2)); 
+            }
+            
+            formContainer.innerHTML = fieldChunks.map(chunk => 
+                `<div class="grid md:grid-cols-2 gap-6 mb-4">${
+                    chunk.map(f => {
+                        const name = f.name;
+                        const label = f.label;
+                        const placeholder = f.placeholder;
+                        const type = f.type || 'number';
+                        const step = f.step || 'any';
+
+                        if (type === 'select') {
+                            return `<div><label class="block text-sm font-medium text-gray-700 mb-2">${label}</label><select name="${name}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>${f.options.map(o => `<option value="${o.v}">${o.l}</option>`).join('')}</select></div>`;
+                        } else {
+                            return `<div><label class="block text-sm font-medium text-gray-700 mb-2">${label}</label><input type="number" name="${name}" placeholder="${placeholder || ''}" step="${step}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required></div>`;
+                        }
+                    }).join('')
+                }</div>`
+            ).join('');
+            
+            document.getElementById('mlResults').classList.add('hidden');
+        }
+        document.getElementById('mlPredictBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            const form = document.getElementById('mlModelForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            const formData = new FormData(form);
+            formData.append('model_name', currentModel);
+            const btn = document.getElementById('mlPredictBtn');
+            const btnText = document.getElementById('mlBtnText');
+            const loader = document.getElementById('mlBtnLoader');
+            btn.disabled = true;
+            btnText.textContent = 'Analyzing...';
+            loader.classList.remove('hidden');
+            document.getElementById('mlResults').classList.add('hidden');
+            // *** UPDATED to fix syntax error ***
+            fetch('/api/predict', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => { 
+                    if (data.status === 'success') {
+                        showMLResults(data.result);
+                    } else {
+                        alert('Error: ' + data.message); 
+                    }
+                })
+                .catch(err => alert('An unexpected error occurred: ' + err))
+                .finally(() => { 
+                    btn.disabled = false; 
+                    btnText.textContent = 'Predict Disease'; 
+                    loader.classList.add('hidden'); 
+                });
+        });
+        function showMLResults(resultText) {
+            const container = document.getElementById('mlResults');
+            const isHighRisk = !/no signs of.*detected/i.test(resultText) && /high risk|positive|signs of|detected/i.test(resultText);
+            const color = isHighRisk ? 'red' : 'green';
+            container.innerHTML = `<div class="bg-gray-50 rounded-lg p-6"><div class="text-center mb-6"><div class="inline-flex items-center justify-center w-16 h-16 bg-${color}-100 rounded-full mb-4"><span class="text-3xl">${isHighRisk ? '🚨' : '✅'}</span></div><h3 class="text-2xl font-bold text-gray-800 mb-2">Prediction Result</h3><p class="text-gray-600 font-medium text-lg">${resultText}</p></div><div class="bg-blue-50 rounded-lg p-4"><h4 class="font-semibold text-blue-800 mb-2">Next Steps</h4><ul class="text-blue-700 text-sm space-y-1"><li>Consult with a healthcare professional to confirm the result.</li><li>Do not make any decisions based solely on this prediction.</li></ul></div><div class="text-center mt-6"><button onclick="resetMLForm()" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors">Test Again</button></div></div>`;
+            container.classList.remove('hidden');
+        }
+        function resetMLForm() { document.getElementById('mlResults').classList.add('hidden'); document.getElementById('mlModelForm').reset(); }
+
+        // --- DL Model Functions (unchanged) ---
+        function showDLModel(modelName) { currentModel = modelName; const model = dlModels[modelName]; showSection('dlModel'); document.getElementById('dlModelIcon').textContent = model.icon; document.getElementById('dlModelTitle').textContent = model.title; document.getElementById('dlModelDescription').textContent = model.description; resetImageUpload(); }
+        function handleImageUpload(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = e => { document.getElementById('uploadArea').classList.add('hidden'); document.getElementById('imagePreview').classList.remove('hidden'); document.getElementById('previewImg').src = e.target.result; document.getElementById('dlPredictBtn').disabled = false; }; reader.readAsDataURL(file); }
+        function resetImageUpload() { document.getElementById('uploadArea').classList.remove('hidden'); document.getElementById('imagePreview').classList.add('hidden'); document.getElementById('dlPredictBtn').disabled = true; document.getElementById('imageUpload').value = ''; document.getElementById('dlResults').classList.add('hidden'); }
+        document.getElementById('dlPredictBtn').addEventListener('click', () => {
+            const fileInput = document.getElementById('imageUpload');
+            if (fileInput.files.length === 0) { alert('Please upload an image first.'); return; }
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            formData.append('model_name', currentModel); // Pass model name for backend
+            const btn = document.getElementById('dlPredictBtn');
+            const btnText = document.getElementById('dlBtnText');
+            const loader = document.getElementById('dlBtnLoader');
+            btn.disabled = true;
+            btnText.textContent = 'Analyzing...';
+            loader.classList.remove('hidden');
+            document.getElementById('dlResults').classList.add('hidden');
+            fetch(dlModels[currentModel].url, { method: 'POST', body: formData }).then(res => res.json()).then(data => { if (data.status === 'success') showDLResults(data.result); else alert('Error: ' + data.message); }).catch(err => alert('An unexpected error occurred: ' + err)).finally(() => { btn.disabled = false; btnText.textContent = 'Analyze Image'; loader.classList.add('hidden'); });
+        });
+        function showDLResults(resultText) {
+            const container = document.getElementById('dlResults');
+            const isPositive = resultText.toLowerCase().includes('positive');
+            const color = isPositive ? 'red' : 'green';
+            container.innerHTML = `<div class="bg-gray-50 rounded-lg p-6"><div class="text-center mb-6"><div class="inline-flex items-center justify-center w-16 h-16 bg-${color}-100 rounded-full mb-4"><span class="text-3xl">${isPositive ? '🚨' : '✅'}</span></div><h3 class="text-2xl font-bold text-gray-800 mb-2">Analysis Result</h3><p class="font-medium text-lg text-${color}-600">${resultText}</p></div><div class="bg-purple-50 rounded-lg p-4"><h4 class="font-semibold text-purple-800 mb-2">Next Steps</h4><ul class="text-purple-700 text-sm space-y-1"><li>Share results with your doctor for a professional medical evaluation.</li><li>This AI-powered analysis is a preliminary guide and not a final diagnosis.</li></ul></div><div class="text-center mt-6"><button onclick="resetImageUpload()" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700">Test Again</button></div></div>`;
+            container.classList.remove('hidden');
+        }
+
+        // --- *** UPDATED: AI Assistant (Functional) *** ---
+        function toggleAIAssistant() { document.getElementById('aiAssistant').classList.toggle('hidden'); }
+        function handleChatKeyPress(event) { if (event.key === 'Enter') { sendMessage(); } }
+
+        // *** UPDATED: New function to add styled chat bubbles ***
+        function addMessageToChat(text, sender) {
+            const messageBubble = document.createElement('div');
+            // Base classes for animation, padding, etc.
+            messageBubble.className = 'ai-chat-bubble p-3 rounded-lg shadow-sm mb-3 max-w-xs'; 
+            
+            // Sanitize and format text
+            // *** UPDATED: Handle newlines and bolding ***
+            let safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            // Replace markdown bold with HTML bold
+            safeText = safeText.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+            // Replace newlines with <br>
+            safeText = safeText.replace(/\n/g, '<br>');
+
+            messageBubble.innerHTML = `<p class="text-sm">${safeText}</p>`;
+
+            if (sender === 'user') {
+                // User bubble: Right-aligned (self-end), blue (bg-blue-600), white text
+                messageBubble.classList.add('self-end', 'bg-blue-600', 'text-white', 'ml-auto');
+            } else {
+                // AI bubble: Left-aligned (self-start), gray (bg-gray-100), black text
+                messageBubble.classList.add('self-start', 'bg-gray-100', 'text-gray-800', 'mr-auto');
+            }
+            
+            chatMessages.appendChild(messageBubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingBubble = document.createElement('div');
+            typingBubble.id = 'typing-indicator';
+            // Styling to match the AI bubble
+            typingBubble.className = 'ai-chat-bubble p-3 rounded-lg shadow-sm mb-3 max-w-xs self-start bg-gray-100 text-gray-800 mr-auto';
+            typingBubble.innerHTML = `<p class="text-sm text-gray-700 italic">TrinityCare AI is typing...</p>`;
+            chatMessages.appendChild(typingBubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                chatMessages.removeChild(indicator);
+            }
+        }
+
+        // *** UPDATED: This now calls your backend /api/chat ***
+        async function callBackendAPI(userMessage) {
+            const apiUrl = '/api/chat'; // Our Flask backend endpoint
+
+            const payload = {
+                message: userMessage,
+                history: chatHistory, // Send the current history
+                system_prompt: systemPrompt
+            };
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.message || `API Error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // CRITICAL: Update the local history with the new, complete history from the backend
+                    chatHistory = result.history; 
+                    return result.response; // Return just the AI's text
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error(`Error in callBackendAPI: ${error.message}`);
+                return "I'm sorry, I'm having trouble connecting to my brain right now. Please try again in a moment.";
+            }
+        }
+        
+        // *** UPDATED: The main chat sending logic ***
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Disable input
+            chatInput.value = '';
+            chatInput.disabled = true;
+            chatSendBtn.disabled = true;
+
+            // 1. Display user's message (new style)
+            addMessageToChat(message, 'user');
+            
+            // 2. Show typing indicator
+            showTypingIndicator();
+
+            // 3. Call the backend API
+            const aiResponse = await callBackendAPI(message);
+            
+            // 4. Remove typing indicator
+            removeTypingIndicator();
+
+            // 5. Display AI's response (new style)
+            addMessageToChat(aiResponse, 'model');
+
+            // 6. Re-enable input
+            chatInput.disabled = false;
+            chatSendBtn.disabled = false;
+            chatInput.focus();
+        }
+
+
+        // --- Health Evaluation Functions (unchanged) ---
+        function initializeHealthEvaluation() {
+            const symptoms = [{ id: 'fever', name: 'Fever', icon: '🌡️' }, { id: 'cough', name: 'Cough', icon: '😷' }, { id: 'headache', name: 'Headache', icon: '🤕' }, { id: 'fatigue', name: 'Fatigue', icon: '😴' }, { id: 'nausea', name: 'Nausea', icon: '🤢' }, { id: 'chest_pain', name: 'Chest Pain', icon: '💔' }, { id: 'shortness_breath', name: 'Shortness of Breath', icon: '😮‍💨' }, { id: 'dizziness', name: 'Dizziness', icon: '😵‍💫' }, { id: 'joint_pain', name: 'Joint Pain', icon: '🦴' }, { id: 'rash', name: 'Skin Rash', icon: '🔴' }, { id: 'sore_throat', name: 'Sore Throat', icon: '😣' }, { id: 'stomach_pain', name: 'Stomach Pain', icon: '🤰' }];
+            function populateSymptoms() { const symptomsGrid = document.getElementById('symptomsGrid'); symptomsGrid.innerHTML = symptoms.map(symptom => `<div class="symptom-card bg-gray-50 border border-gray-200 rounded-lg p-4 cursor-pointer hover:bg-blue-50 hover:border-blue-300" data-symptom="${symptom.id}"><div class="flex items-center space-x-3"><span class="text-2xl">${symptom.icon}</span><span class="font-medium text-gray-700">${symptom.name}</span></div><input type="checkbox" class="hidden symptom-checkbox" value="${symptom.id}"></div>`).join(''); }
+            function setupEventListeners() { document.querySelectorAll('.symptom-card').forEach(card => { card.addEventListener('click', function() { const checkbox = this.querySelector('.symptom-checkbox'); checkbox.checked = !checkbox.checked; this.classList.toggle('bg-blue-100', checkbox.checked); this.classList.toggle('border-blue-400', checkbox.checked); updateProgress(); }); }); document.getElementById('age').addEventListener('input', updateProgress); document.getElementById('gender').addEventListener('change', updateProgress); document.getElementById('analyzeBtn').addEventListener('click', analyzeHealth); document.getElementById('resetBtn').addEventListener('click', resetAssessment); document.querySelectorAll('.chronic-condition').forEach(checkbox => { checkbox.addEventListener('change', updateProgress); }); }
+            function updateProgress() { let progress = 0; if (document.getElementById('age').value) progress += 25; if (document.getElementById('gender').value) progress += 25; if (document.querySelectorAll('.symptom-checkbox:checked').length > 0) progress += 25; if (document.querySelectorAll('.chronic-condition:checked').length > 0) progress += 25; document.getElementById('progressBar').style.width = progress + '%'; document.getElementById('progressText').textContent = progress + '% Complete'; }
+            function analyzeHealth() { const age = document.getElementById('age').value; const gender = document.getElementById('gender').value; if (!age || !gender) { alert('Please fill in your basic information first.'); return; } const btnText = document.getElementById('btnText'); const btnLoader = document.getElementById('btnLoader'); btnText.textContent = 'Analyzing...'; btnLoader.classList.remove('hidden'); document.getElementById('analyzeBtn').disabled = true; setTimeout(() => { showResults(Array.from(document.querySelectorAll('.symptom-checkbox:checked')).map(cb => cb.value), age, gender); }, 2000); }
+            function showResults(symptoms, age, gender) { const resultsSection = document.getElementById('resultsSection'); const resultsContent = document.getElementById('resultsContent'); let riskLevel = 'Low', riskColor = 'green', riskPercentage = Math.floor(Math.random() * 30) + 10; if (symptoms.length > 3) { riskLevel = 'Moderate'; riskColor = 'yellow'; riskPercentage = Math.floor(Math.random() * 40) + 40; } if (symptoms.length > 6 || parseInt(age) > 65) { riskLevel = 'High'; riskColor = 'red'; riskPercentage = Math.floor(Math.random() * 30) + 70; } resultsContent.innerHTML = `<div class="text-center mb-6"><div class="inline-flex items-center justify-center w-20 h-20 bg-${riskColor}-100 rounded-full mb-4"><span class="text-3xl">${riskLevel === 'Low' ? '✅' : riskLevel === 'Moderate' ? '⚠️' : '🚨'}</span></div><h3 class_name="text-2xl font-bold text-${riskColor}-600 mb-2">${riskLevel} Risk Level</h3><p class="text-gray-600">Risk Score: ${riskPercentage}%</p></div><div class="grid md:grid-cols-2 gap-6 mb-6"><div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-semibold text-gray-800 mb-2">Symptoms Reported</h4><p class="text-gray-600">${symptoms.length} symptoms selected</p></div><div class="bg-gray-50 p-4 rounded-lg"><h4 class="font-semibold text-gray-800 mb-2">Risk Factors</h4><ul class="text-sm text-gray-600 space-y-1"><li>Age: ${age} years</li><li>Gender: ${gender}</li></ul></div></div>`; resultsSection.classList.remove('hidden'); document.getElementById('assessmentCard').classList.add('hidden'); const btnText = document.getElementById('btnText'); const btnLoader = document.getElementById('btnLoader'); btnText.textContent = 'Analyze Health Risk'; btnLoader.classList.add('hidden'); document.getElementById('analyzeBtn').disabled = false; }
+            function resetAssessment() { document.getElementById('age').value = ''; document.getElementById('gender').value = ''; document.querySelectorAll('.symptom-card').forEach(card => { card.classList.remove('bg-blue-100', 'border-blue-400'); }); document.querySelectorAll('.symptom-checkbox, .chronic-condition').forEach(cb => cb.checked = false); document.getElementById('resultsSection').classList.add('hidden'); document.getElementById('assessmentCard').classList.remove('hidden'); updateProgress(); }
+            populateSymptoms(); setupEventListeners(); updateProgress();
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('home');
+            initializeHealthEvaluation();
+            // *** UPDATED: Add the first AI message using the new function ***
+            addMessageToChat(chatHistory[1].parts[0].text, 'model');
+        });
+    </script>
+</body>
+</html>
+
